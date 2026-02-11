@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yay! 🎆</title>
+<style>
+  :root{ --pink:#e54b64; --rose:#b01935; --ink:#2a2a2a; --bg:#fff0f4; }
+  html,body{height:100%;margin:0}
+  body{
+    background: radial-gradient(1200px 800px at 50% -20%, #ffe3ea 0%, #ffd4dd 30%, #ffe8ee 60%, #fff0f4 100%);
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    color:#4b1f27; overflow:hidden;
+  }
+  .layer{ position:fixed; inset:0; display:grid; place-items:center; padding:24px; }
+  .card{
+    position:relative; z-index:2; text-align:center; backdrop-filter: blur(6px);
+    background: rgba(255,255,255,0.75); border:2px solid #ffd1da; border-radius:20px; padding:22px 20px; max-width:560px;
+    box-shadow:0 16px 60px rgba(176,25,53,0.20);
+  }
+  h1{margin:0 0 8px; font-size:32px; color:var(--rose)}
+  p{margin:0 0 14px; color:#6b2a33}
+  .cta{ display:inline-block; margin:10px 8px 0; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:700; border:2px solid var(--pink); background:var(--pink); color:#fff; box-shadow:0 6px 18px rgba(229,75,100,.35); }
+  .cta.secondary{ background:#fff; color:var(--rose); border-color:#c23b50 }
+  .tiny{ font-size:12px; color:#7a4350; opacity:.8; margin-top:10px }
+  .heart{ position:fixed; width:14px; height:14px; background:#ff6b81; transform:rotate(45deg); opacity:.55; pointer-events:none; }
+  .heart:before,.heart:after{ content:""; position:absolute; width:14px; height:14px; background:#ff6b81; border-radius:50%;}
+  .heart:before{ left:-7px; } .heart:after{ top:-7px; }
+  #fw{ position:fixed; inset:0; z-index:0; }
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+
+<div class="layer">
+  <div class="card" id="card">
+    <h1 id="title">Yay! You said YES, Nina! 🎉</h1>
+    <p id="sub">This made my day. Here’s a little fireworks show just for you. 🎆</p>
+    <a id="yesMail" class="cta" href="#">Confirm YES Reply 💌</a>
+    <!-- <a id="noMail" class="cta secondary" href="#">Actually, I can't — sorry</a> -->
+    <div class="tiny">From Frank</div>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const ans = (params.get('ans')||'yes').toLowerCase();
+  const yourEmail = "franksantos02337@gmail.com";
+  const subjectYes = encodeURIComponent("Yes! I'd love to be your Valentine ❤️");
+  const bodyYes = encodeURIComponent("Yes — count me in for the Valentine’s date! 🎉\n\n(Reply sent from the fireworks page ✨)");
+  const subjectNo  = encodeURIComponent("Maybe next time");
+  const bodyNo  = encodeURIComponent("Thank you for asking — I can’t this time.");
+
+  const yesMail = document.getElementById('yesMail');
+  yesMail.href = `mailto:${yourEmail}?subject=${subjectYes}&body=${bodyYes}`;
+  // document.getElementById('noMail').href = `mailto:${yourEmail}?subject=${subjectNo}&body=${bodyNo}`;
+
+  if(ans === 'no'){
+    document.getElementById('title').textContent = "Plot twist… fireworks anyway! 😜";
+    document.getElementById('sub').textContent = "I saw a ‘No’, but I’m manifesting a ‘Yes’. If you're in, tap below!";
+  }
+
+  function spawnHeart(){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    const x = Math.random()*window.innerWidth;
+    const duration = 6 + Math.random()*6;
+    h.style.left = x + 'px';
+    h.style.bottom = '-20px';
+    document.body.appendChild(h);
+    const start = performance.now();
+    function tick(now){
+      const t = (now - start)/1000;
+      const y = t/duration* (window.innerHeight + 60);
+      h.style.transform = `translateY(-${y}px) rotate(45deg)`;
+      h.style.opacity = 0.6 * (1 - t/duration);
+      if(t < duration) requestAnimationFrame(tick);
+      else h.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+  setInterval(spawnHeart, 700);
+
+  const c = document.getElementById('fw');
+  const ctx = c.getContext('2d');
+  let W,H; function resize(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+  addEventListener('resize', resize); resize();
+
+  const particles = [];
+  function rnd(min, max){ return Math.random()*(max-min)+min; }
+
+  function burst(x,y,colors){
+    const count = 80;
+    for(let i=0;i<count;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = rnd(1.5,4.2);
+      particles.push({
+        x, y,
+        vx: Math.cos(angle)*speed,
+        vy: Math.sin(angle)*speed,
+        life: rnd(60,120),
+        age:0,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        size: rnd(1.5,3.5)
+      });
+    }
+  }
+
+  function launch(){
+    const x = rnd(W*0.15,W*0.85);
+    const y = rnd(H*0.15,H*0.55);
+    const palettes = [
+      ['#ff3b6a','#ffd166','#fca5a5','#fff'],
+      ['#ff7eb6','#ffd1e6','#ffadad','#ffe066'],
+      ['#ffd166','#06d6a0','#4cc9f0','#fff']
+    ];
+    burst(x,y, palettes[Math.floor(Math.random()*palettes.length)]);
+  }
+
+  function draw(){
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.20)';
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.age++;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.02;
+      if(p.age > p.life){ particles.splice(i,1); continue; }
+      const alpha = 1 - p.age/p.life;
+      ctx.beginPath();
+      ctx.fillStyle = p.color + Math.floor(alpha*255).toString(16).padStart(2,'0');
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+  setInterval(launch, 700);
+</script>
+</body>
+</html>
